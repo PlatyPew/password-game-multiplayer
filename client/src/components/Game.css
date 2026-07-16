@@ -295,7 +295,140 @@
   color: #ccc;
 }
 
-.game-over {
+/* Intermission screen */
+.intermission-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem;
+  max-width: 500px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.intermission-title {
+  font-size: 1.75rem;
+  margin: 0 0 1.5rem;
+  text-align: center;
+}
+
+.intermission-scores,
+.intermission-total {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.intermission-scores h3,
+.intermission-total h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #888;
+}
+
+.round-score-list,
+.total-score-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.round-score-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #1a1a1a;
+  border-radius: 0.5rem;
+  border: 1px solid #333;
+}
+
+.round-score-name {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.round-score-detail {
+  font-size: 0.75rem;
+  color: #ff9800;
+}
+
+.round-score-none {
+  font-size: 0.75rem;
+  color: #555;
+}
+
+.round-score-pts {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #4caf50;
+  font-variant-numeric: tabular-nums;
+}
+
+.total-score-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  background: #1a1a1a;
+  border-radius: 0.5rem;
+  border: 1px solid #333;
+}
+
+.total-score-pos {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #333;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.total-score-name {
+  flex: 1;
+  font-size: 0.9375rem;
+}
+
+.total-score-pts {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #4caf50;
+  font-variant-numeric: tabular-nums;
+}
+
+.next-round-btn {
+  width: 100%;
+  max-width: 300px;
+  padding: 0.875rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: #4caf50;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.next-round-btn:hover {
+  background: #45a049;
+}
+
+.waiting-next {
+  color: #888;
+  font-size: 0.9375rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.gameover-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -304,58 +437,9 @@
   padding: 2rem;
 }
 
-.game-over h1 {
+.gameover-title {
   font-size: 3rem;
   margin: 0 0 2rem;
-}
-
-.final-scores {
-  width: 100%;
-  max-width: 400px;
-}
-
-.final-scores h2 {
-  text-align: center;
-  margin: 0 0 1rem;
-  font-size: 1.25rem;
-  color: #888;
-}
-
-.score-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2rem;
-}
-
-.score-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #333;
-}
-
-.score-rank {
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #333;
-  font-weight: 700;
-  font-size: 0.875rem;
-}
-
-.score-name {
-  flex: 1;
-  font-size: 1.125rem;
-}
-
-.score-pts {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #4caf50;
 }
 
 .back-lobby-btn {

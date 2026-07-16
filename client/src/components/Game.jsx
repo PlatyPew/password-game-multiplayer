@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import "./Game.css";
 
 export default function Game({ socket, roomInfo, onGameEnd }) {
-  const { roomCode } = roomInfo;
+  const { roomCode, isAdmin } = roomInfo;
 
+  const [phase, setPhase] = useState("playing"); // 'playing' | 'intermission' | 'gameOver'
   const [password, setPassword] = useState("");
   const [round, setRound] = useState(0);
   const [totalRounds, setTotalRounds] = useState(0);
@@ -14,12 +15,13 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
   const [remaining, setRemaining] = useState(null);
   const [completed, setCompleted] = useState(false);
   const [completions, setCompletions] = useState([]);
-  const [scores, setScores] = useState([]);
-  const [gameOver, setGameOver] = useState(false);
-  const resultsRef = useRef([]);
+  const [roundScores, setRoundScores] = useState([]);
+  const [cumulativeScores, setCumulativeScores] = useState([]);
+  const [finalScores, setFinalScores] = useState([]);
 
   useEffect(() => {
     function handleRoundStart(data) {
+      setPhase("playing");
       setRound(data.round);
       setTotalRounds(data.totalRounds);
       setCurrentRule(data.rule);
@@ -30,7 +32,6 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
       setResults([]);
       setCompleted(false);
       setCompletions([]);
-      setGameOver(false);
     }
 
     function handlePasswordResult(data) {
@@ -45,14 +46,28 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
     }
 
     function handleRoundEnd(data) {
-      setScores(data.scores);
+      setPhase("intermission");
+      setRoundScores(data.scores);
       setTimerEndAt(null);
       setRemaining(0);
+
+      setCumulativeScores((prev) => {
+        const map = new Map(prev.map((s) => [s.socketId, s.score]));
+        data.scores.forEach((s) => {
+          map.set(s.socketId, (map.get(s.socketId) || 0) + s.score);
+        });
+        return [...map.entries()]
+          .map(([socketId, score]) => {
+            const player = data.scores.find((s) => s.socketId === socketId);
+            return { socketId, nickname: player?.nickname || "?", score };
+          })
+          .sort((a, b) => b.score - a.score);
+      });
     }
 
     function handleGameEnd(data) {
-      setGameOver(true);
-      setScores(data.scores);
+      setPhase("gameOver");
+      setFinalScores(data.scores);
     }
 
     socket.on("round_start", handleRoundStart);
@@ -89,23 +104,26 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
     [socket, roomCode],
   );
 
+  const handleNextRound = useCallback(() => {
+    socket.emit("next_round", { roomCode });
+  }, [socket, roomCode]);
+
   const formatTime = (s) => {
+    if (s == null) return "--:--";
     const m = Math.floor(s / 60);
     const sec = s % 60;
     return `${m}:${sec.toString().padStart(2, "0")}`;
   };
 
-  const passedCount = results.filter((r) => r.passed).length;
-
-  if (gameOver) {
+  if (phase === "gameOver") {
     return (
-      <div className="game-over">
-        <h1>Game Over!</h1>
+      <div className="gameover-screen">
+        <h1 className="gameover-title">Game Over!</h1>
         <div className="final-scores">
-          <h2>Final Scores</h2>
+          <h2>Final Standings</h2>
           <ol className="score-list">
-            {scores.map((s, i) => (
-              <li key={i} className="score-item">
+            {finalScores.map((s, i) => (
+              <li key={s.socketId} className="score-item">
                 <span className="score-rank">{i + 1}</span>
                 <span className="score-name">{s.nickname}</span>
                 <span className="score-pts">{s.score}</span>
@@ -120,6 +138,54 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
     );
   }
 
+  if (phase === "intermission") {
+    return (
+      <div className="intermission-screen">
+        <h2 className="intermission-title">Round {round} Results</h2>
+
+        <div className="intermission-scores">
+          <h3>Round Scores</h3>
+          <div className="round-score-list">
+            {roundScores.map((s) => (
+              <div key={s.socketId} className="round-score-row">
+                <span className="round-score-name">{s.nickname}</span>
+                {s.position ? (
+                  <span className="round-score-detail">
+                    #{s.position} ({s.timeMs}ms)
+                  </span>
+                ) : (
+                  <span className="round-score-none">Did not complete</span>
+                )}
+                <span className="round-score-pts">+{s.score}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="intermission-total">
+          <h3>Current Standings</h3>
+          <div className="total-score-list">
+            {cumulativeScores.map((s, i) => (
+              <div key={s.socketId} className="total-score-row">
+                <span className="total-score-pos">{i + 1}</span>
+                <span className="total-score-name">{s.nickname}</span>
+                <span className="total-score-pts">{s.score}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {isAdmin ? (
+          <button className="next-round-btn" onClick={handleNextRound}>
+            {round < totalRounds ? "Next Round" : "Finish Game"}
+          </button>
+        ) : (
+          <p className="waiting-next">Waiting for host to start the next round...</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="game">
       <div className="game-header">
@@ -127,7 +193,7 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
           Round {round} / {totalRounds}
         </div>
         <div className={`timer ${remaining <= 10 ? "timer-warn" : ""}`}>
-          {remaining != null ? formatTime(remaining) : "--:--"}
+          {formatTime(remaining)}
         </div>
       </div>
 
@@ -154,7 +220,7 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
 
           <div className="rules-list">
             <h3>Active Rules</h3>
-            {rules.map((rule, i) => {
+            {rules.map((rule) => {
               const res = results.find((r) => r.ruleId === rule.id);
               const passed = res ? res.passed : false;
               return (
@@ -178,13 +244,14 @@ export default function Game({ socket, roomInfo, onGameEnd }) {
               {round > 0 && <span className="round-badge">R{round}</span>}
             </h3>
             <div className="sidebar-scores">
-              {scores.length === 0 && <p className="sidebar-empty">Waiting for scores...</p>}
-              {scores.map((s, i) => (
+              {cumulativeScores.length === 0 && (
+                <p className="sidebar-empty">Waiting for scores...</p>
+              )}
+              {cumulativeScores.map((s, i) => (
                 <div key={s.socketId} className="sidebar-score-row">
                   <span className="sidebar-pos">{i + 1}</span>
                   <span className="sidebar-name">{s.nickname}</span>
                   <span className="sidebar-pts">{s.score}</span>
-                  {s.position && <span className="sidebar-pos-badge">#{s.position}</span>}
                 </div>
               ))}
             </div>
