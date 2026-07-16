@@ -1,5 +1,11 @@
 const ROMAN_MAP = {
-  I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000,
+  I: 1,
+  V: 5,
+  X: 10,
+  L: 50,
+  C: 100,
+  D: 500,
+  M: 1000,
 };
 
 const MIN_TOTAL = 10;
@@ -30,12 +36,12 @@ function extractRomanNumerals(password) {
   const pattern = /[IVXLCDM]+/g;
   const matches = password.match(pattern);
   if (!matches) return [];
-  return matches.filter(m => /^[IVXLCDM]+$/.test(m));
+  return matches.filter((m) => /^[IVXLCDM]+$/.test(m));
 }
 
 export default {
-  id: 'roman-numerals',
-  name: 'Roman Empire',
+  id: "roman-numerals",
+  name: "Roman Empire",
   description: `Your password must contain Roman numerals that sum to at least ${target}`,
   validate(password) {
     const numerals = extractRomanNumerals(password);

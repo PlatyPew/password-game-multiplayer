@@ -8,8 +8,8 @@ function getTarget() {
 const target = getTarget();
 
 export default {
-  id: 'sum-of-digits',
-  name: 'Add It Up',
+  id: "sum-of-digits",
+  name: "Add It Up",
   description: `The sum of all digits in your password must equal ${target}`,
   validate(password) {
     const digits = password.match(/\d/g);
