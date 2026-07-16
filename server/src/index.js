@@ -66,6 +66,7 @@ io.on("connection", (socket) => {
       return;
     }
     io.to(roomCode).emit("game_start", { totalRounds: result.totalRounds });
+    Game.beginFirstRound(roomCode);
   });
 
   socket.on("update_password", ({ roomCode, password }) => {
