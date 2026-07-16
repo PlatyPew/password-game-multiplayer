@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from "react";
 import useSocket from "./hooks/useSocket.js";
 import Lobby from "./components/Lobby.jsx";
 import WaitingRoom from "./components/WaitingRoom.jsx";
+import Game from "./components/Game.jsx";
 import "./App.css";
 
 export default function App() {
@@ -45,7 +46,9 @@ export default function App() {
                     onLeave={handleLeave}
                 />
             )}
-            {page === "game" && <p>Game placeholder</p>}
+            {page === "game" && (
+                <Game socket={socket} roomInfo={roomInfoRef.current} onGameEnd={handleLeave} />
+            )}
         </div>
     );
 }
